@@ -215,6 +215,14 @@ async function handle(req, res, pathname) {
     return json(res, 201, { importados, omitidos });
   }
 
+  if (pathname === '/empleados' && req.method === 'DELETE') {
+    await supabaseRequest('bono_empleados?id=not.is.null', {
+      method: 'DELETE',
+      headers: { Prefer: 'return=minimal' }
+    });
+    return json(res, 200, { ok: true });
+  }
+
   const empleadoMatch = pathname.match(/^\/empleados\/([^/]+)$/);
   if (empleadoMatch && req.method === 'PUT') {
     const body = await readBody(req);

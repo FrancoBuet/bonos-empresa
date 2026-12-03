@@ -354,6 +354,21 @@ async function handleApi(req, res, url) {
     return send(res, 201, result);
   }
 
+  if (url.pathname === '/api/empleados' && req.method === 'DELETE') {
+    if (USE_SUPABASE) {
+      await supabaseRequest('bono_empleados?id=not.is.null', {
+        method: 'DELETE',
+        headers: { Prefer: 'return=minimal' }
+      });
+    } else {
+      await updateData((data) => {
+        data.empleados = [];
+        data.usos = [];
+      });
+    }
+    return send(res, 200, { ok: true });
+  }
+
   const empleadoMatch = url.pathname.match(/^\/api\/empleados\/([^/]+)$/);
   if (empleadoMatch && req.method === 'PUT') {
     const body = await readJson(req);

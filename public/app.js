@@ -390,6 +390,7 @@ $('#empleadoForm').addEventListener('submit', async (event) => {
 
 $('#importForm').addEventListener('submit', async (event) => {
   event.preventDefault();
+  if ($('#eliminarEmpleados').disabled) return;
   setImportStatus('');
   const submitButton = event.submitter || event.currentTarget.querySelector('button[type="submit"]');
   const done = buttonBusy(submitButton, 'Importando...');
@@ -413,6 +414,29 @@ $('#importForm').addEventListener('submit', async (event) => {
     setImportStatus(error.message, 'error');
     notify(error.message, 'error');
   } finally {
+    done();
+  }
+});
+
+$('#eliminarEmpleados').addEventListener('click', async (event) => {
+  const importButton = $('#importForm button[type="submit"]');
+  if (importButton.disabled) return;
+
+  const confirmation = window.prompt(
+    'Se eliminaran todos los empleados y su historial de bonos de todos los meses. Esta accion es irreversible. Escribi ELIMINAR para confirmar.'
+  );
+  if (confirmation?.trim().toUpperCase() !== 'ELIMINAR') return;
+
+  const done = buttonBusy(event.currentTarget, 'Eliminando...');
+  importButton.disabled = true;
+  try {
+    await api('/api/empleados', { method: 'DELETE' });
+    await loadState();
+    setImportStatus('Lista eliminada. Ya podes importar la lista actualizada.');
+  } catch (error) {
+    setImportStatus(error.message, 'error');
+  } finally {
+    importButton.disabled = false;
     done();
   }
 });
